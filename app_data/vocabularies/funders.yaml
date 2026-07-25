@@ -1,0 +1,42 @@
+- id: fonci
+  name:
+    en: FONCI - National Fund for Science and Innovation
+    es: FONCI - Fondo Nacional de Ciencia e Innovación
+  description:
+    en: Cuban National Fund for Science and Innovation
+    es: Fondo Nacional de Ciencia e Innovación de Cuba
+  identifiers:
+    - scheme: url
+      identifier: https://www.citma.gob.cu/fonci
+
+- id: state-budget
+  name:
+    en: State Budget
+    es: Presupuesto del Estado
+  description:
+    en: Cuban State Budget allocation for science and technology
+    es: Asignación del Presupuesto del Estado cubano para ciencia y tecnología
+
+- id: ramal
+  name:
+    en: Sectoral Program (Ramal)
+    es: Programa Ramal
+  description:
+    en: Sectoral research program of Cuba
+    es: Programa de investigación sectorial de Cuba
+
+- id: territorial-program
+  name:
+    en: Territorial Program
+    es: Programa Territorial
+  description:
+    en: Territorial research program of Cuba
+    es: Programa de investigación territorial de Cuba
+
+- id: international-cooperation
+  name:
+    en: International Cooperation
+    es: Cooperación Internacional
+  description:
+    en: International cooperation funding for research
+    es: Financiamiento de cooperación internacional para investigación
