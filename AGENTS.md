@@ -20,7 +20,7 @@ The agent must master the following technologies to contribute effectively:
 *   **Redis**: Caching and message queues.
 *   **RabbitMQ**: Message broker for asynchronous tasks.
 *   **Podman & Podman Compose**: Container management tools for the development environment.
-*   **Node.js & npm**: For asset management and user interface.
+*   **Node.js & npm v22**: For asset management and user interface. Use `source ~/.nvm/nvm.sh && nvm use v22` before any asset-related commands.
 *   **JSON**: Data interchange format for API and configuration.
 
 ## 3. Development Setup and Commands
