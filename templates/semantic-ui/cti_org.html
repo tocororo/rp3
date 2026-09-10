@@ -1,0 +1,45 @@
+{% set cti_org_order = ["type_form", "type_sector", "type_category", "acronym", "reeup", "renecti", "isni", "scopus", "web_page", "email", "parent"] %}
+{% set cti_org_labels = {
+  "type_form": _("Forma"),
+  "type_sector": _("Sector"),
+  "type_category": _("Categoría"),
+  "acronym": _("Siglas"),
+  "reeup": _("Código REEUP"),
+  "renecti": _("Código RENECTI"),
+  "isni": _("ISNI"),
+  "scopus": _("ID de Scopus"),
+  "web_page": _("Sitio web"),
+  "email": _("Correo electrónico"),
+  "parent": _("Organización superior")
+} %}
+{% set cti_org_enums = {
+  "type_form": {
+    "ue": _("Unidad Empresarial"),
+    "empresa": _("Empresa"),
+    "instituto": _("Instituto"),
+    "centro": _("Centro"),
+    "grupo": _("Grupo")
+  },
+  "type_sector": {
+    "government": _("Gobierno"),
+    "higher_education": _("Enseñanza superior"),
+    "business": _("Empresa productiva"),
+    "private_nonprofit": _("Privado sin ánimo de lucro")
+  },
+  "type_category": {
+    "a": _("Categoría A"),
+    "b": _("Categoría B"),
+    "c": _("Categoría C")
+  }
+} %}
+{% for key in cti_org_order %}
+  {% set value = field_value.get(key) %}
+  {% if value is not none and value != "" %}
+    <dt class="ui tiny header">{{ cti_org_labels[key] }}</dt>
+    {% if key in cti_org_enums %}
+      <dd>{{ cti_org_enums[key].get(value, value) }}</dd>
+    {% else %}
+      <dd>{{ value }}</dd>
+    {% endif %}
+  {% endif %}
+{% endfor %}

@@ -1,0 +1,49 @@
+{% set cti_project_order = ["type", "category", "acronym", "priority", "sector", "status", "start_date", "end_date", "oa_mandate", "oa_policy_uri", "url"] %}
+{% set cti_project_labels = {
+  "type": _("Tipo"),
+  "category": _("Categoría"),
+  "acronym": _("Siglas"),
+  "priority": _("Prioridad CTI"),
+  "sector": _("Sector estratégico"),
+  "status": _("Estado"),
+  "start_date": _("Fecha de inicio"),
+  "end_date": _("Fecha de fin"),
+  "oa_mandate": _("Mandato de acceso abierto"),
+  "oa_policy_uri": _("URL de la política de acceso abierto"),
+  "url": _("URL del proyecto")
+} %}
+{% set cti_project_enums = {
+  "type": {
+    "basic_research": _("Investigación básica"),
+    "applied_research": _("Investigación aplicada"),
+    "experimental_development": _("Desarrollo experimental"),
+    "product_innovation": _("Innovación de producto"),
+    "process_innovation": _("Innovación de proceso"),
+    "other": _("Otro")
+  },
+  "category": {
+    "national": _("Nacional"),
+    "sectoral": _("Sectorial"),
+    "territorial": _("Territorial"),
+    "no_program": _("No asociado a programa")
+  },
+  "status": {
+    "in_execution": _("En ejecución"),
+    "detenido": _("Detenido"),
+    "cancelled": _("Cancelado"),
+    "completed": _("Concluido")
+  }
+} %}
+{% for key in cti_project_order %}
+  {% set value = field_value.get(key) %}
+  {% if value is not none and value != "" %}
+    <dt class="ui tiny header">{{ cti_project_labels[key] }}</dt>
+    {% if key == "oa_mandate" %}
+      <dd>{{ _("Sí") if value else _("No") }}</dd>
+    {% elif key in cti_project_enums %}
+      <dd>{{ cti_project_enums[key].get(value, value) }}</dd>
+    {% else %}
+      <dd>{{ value }}</dd>
+    {% endif %}
+  {% endif %}
+{% endfor %}

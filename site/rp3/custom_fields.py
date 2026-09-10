@@ -12,7 +12,8 @@ class ProjectCF(BaseCF):
                 "basic_research",
                 "applied_research",
                 "experimental_development",
-                "innovation",
+                "product_innovation",
+                "process_innovation",
                 "other",
             ])),
             "category": SanitizedUnicode(validate=validate.OneOf([
@@ -26,9 +27,22 @@ class ProjectCF(BaseCF):
             "sector": SanitizedUnicode(),
             "status": SanitizedUnicode(validate=validate.OneOf([
                 "in_execution",
-                "completed",
+                "detenido",
                 "cancelled",
+                "completed",
             ])),
+            "start_date": SanitizedUnicode(validate=validate.Regexp(
+                r"^\d{4}-\d{2}-\d{2}$",
+                error=_("You must provide a date in YYYY-MM-DD format.")
+            )),
+            "end_date": SanitizedUnicode(validate=validate.Regexp(
+                r"^\d{4}-\d{2}-\d{2}$",
+                error=_("You must provide a date in YYYY-MM-DD format.")
+            )),
+            "oa_mandate": fields.Boolean(),
+            "oa_policy_uri": SanitizedUnicode(validate=validate.URL(
+                error=_("You must provide a valid URL.")
+            )),
             "url": SanitizedUnicode(validate=validate.URL(
                 error=_("You must provide a valid URL.")
             )),
@@ -45,6 +59,10 @@ class ProjectCF(BaseCF):
                 "priority": {"type": "text"},
                 "sector": {"type": "text"},
                 "status": {"type": "keyword"},
+                "start_date": {"type": "date", "format": "strict_date"},
+                "end_date": {"type": "date", "format": "strict_date"},
+                "oa_mandate": {"type": "boolean"},
+                "oa_policy_uri": {"type": "keyword"},
                 "url": {"type": "keyword"},
             },
         }
@@ -57,7 +75,10 @@ class FundingCF(BaseCF):
             "modality": SanitizedUnicode(validate=validate.OneOf([
                 "grant",
                 "programme",
+                "convocatoria",
                 "award",
+                "licitacion",
+                "donacion",
                 "contract",
                 "other",
             ])),
@@ -67,7 +88,13 @@ class FundingCF(BaseCF):
                 "ptcti",
             ])),
             "part_of": SanitizedUnicode(),
-            "amount": SanitizedUnicode(),
+            "amount": fields.Float(min=0),
+            "currency": SanitizedUnicode(validate=validate.OneOf([
+                "CUP",
+                "MLC",
+                "USD",
+                "EUR",
+            ])),
             "description": SanitizedUnicode(),
         })
 
@@ -79,7 +106,8 @@ class FundingCF(BaseCF):
                 "modality": {"type": "keyword"},
                 "program_type": {"type": "keyword"},
                 "part_of": {"type": "text"},
-                "amount": {"type": "keyword"},
+                "amount": {"type": "double"},
+                "currency": {"type": "keyword"},
                 "description": {"type": "text"},
             },
         }

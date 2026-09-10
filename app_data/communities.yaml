@@ -1,0 +1,43 @@
+- slug: pncti
+  access:
+    visibility: public
+  metadata:
+    title: Programa Nacional de Ciencia, Tecnología e Innovación (PNCTI)
+    description: >-
+      Resultados de investigación del Programa Nacional de Ciencia,
+      Tecnología e Innovación del SNCTI de Cuba.
+    type:
+      id: project
+
+- slug: pscti
+  access:
+    visibility: public
+  metadata:
+    title: Programa Sectorial de Ciencia, Tecnología e Innovación (PSCTI)
+    description: >-
+      Resultados de investigación de los programas sectoriales de ciencia,
+      tecnología e innovación del SNCTI de Cuba.
+    type:
+      id: project
+
+- slug: ptcti
+  access:
+    visibility: public
+  metadata:
+    title: Programa Territorial de Ciencia, Tecnología e Innovación (PTCTI)
+    description: >-
+      Resultados de investigación de los programas territoriales de ciencia,
+      tecnología e innovación del SNCTI de Cuba.
+    type:
+      id: project
+
+- slug: premios
+  access:
+    visibility: public
+  metadata:
+    title: Premios de CTI
+    description: >-
+      Resultados científicos y tecnológicos distinguidos con premios del
+      sistema de ciencia, tecnología e innovación de Cuba.
+    type:
+      id: topic

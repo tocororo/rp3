@@ -1,0 +1,23 @@
+{% set cti_person_order = ["gender", "national_id", "email"] %}
+{% set cti_person_labels = {
+  "gender": _("Género"),
+  "national_id": _("Carné de identidad"),
+  "email": _("Correo electrónico")
+} %}
+{% set cti_person_enums = {
+  "gender": {
+    "m": _("Masculino"),
+    "f": _("Femenino")
+  }
+} %}
+{% for key in cti_person_order %}
+  {% set value = field_value.get(key) %}
+  {% if value is not none and value != "" %}
+    <dt class="ui tiny header">{{ cti_person_labels[key] }}</dt>
+    {% if key in cti_person_enums %}
+      <dd>{{ cti_person_enums[key].get(value, value) }}</dd>
+    {% else %}
+      <dd>{{ value }}</dd>
+    {% endif %}
+  {% endif %}
+{% endfor %}

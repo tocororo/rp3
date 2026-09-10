@@ -1,0 +1,43 @@
+{% set cti_funding_order = ["modality", "program_type", "part_of", "amount", "currency", "description"] %}
+{% set cti_funding_labels = {
+  "modality": _("Modalidad"),
+  "program_type": _("Tipo de programa"),
+  "part_of": _("Parte de"),
+  "amount": _("Monto"),
+  "currency": _("Moneda"),
+  "description": _("Descripción")
+} %}
+{% set cti_funding_enums = {
+  "modality": {
+    "grant": _("Subvención"),
+    "programme": _("Programa de financiamiento"),
+    "convocatoria": _("Convocatoria"),
+    "award": _("Premio"),
+    "licitacion": _("Licitación"),
+    "donacion": _("Donación"),
+    "contract": _("Contrato"),
+    "other": _("Otro")
+  },
+  "program_type": {
+    "pncti": _("PNCTI"),
+    "pscti": _("PSCTI"),
+    "ptcti": _("PTCTI")
+  },
+  "currency": {
+    "CUP": _("CUP"),
+    "MLC": _("MLC"),
+    "USD": _("USD"),
+    "EUR": _("EUR")
+  }
+} %}
+{% for key in cti_funding_order %}
+  {% set value = field_value.get(key) %}
+  {% if value is not none and value != "" %}
+    <dt class="ui tiny header">{{ cti_funding_labels[key] }}</dt>
+    {% if key in cti_funding_enums %}
+      <dd>{{ cti_funding_enums[key].get(value, value) }}</dd>
+    {% else %}
+      <dd>{{ value }}</dd>
+    {% endif %}
+  {% endif %}
+{% endfor %}

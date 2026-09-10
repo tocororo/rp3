@@ -1,34 +1,34 @@
 - id: principal_investigator
-  name:
+  title:
     en: Principal investigator
     es: Investigador principal
 
 - id: co_investigator
-  name:
+  title:
     en: Co-investigator
     es: Coinvestigador
 
 - id: project_manager
-  name:
+  title:
     en: Project manager
     es: Jefe de proyecto
 
 - id: executing_entity
-  name:
+  title:
     en: Executing entity
     es: Entidad ejecutora principal
 
 - id: project_team_member
-  name:
+  title:
     en: Project team member
     es: Miembro del equipo de investigación
 
 - id: thesis_supervisor
-  name:
+  title:
     en: Thesis supervisor
     es: Tutor de tesis
 
 - id: thesis_co_supervisor
-  name:
+  title:
     en: Thesis co-supervisor
     es: Cotutor de tesis

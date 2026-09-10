@@ -89,57 +89,71 @@ Most metadata maps directly to InvenioRDM standard fields:
 *   **License**: `metadata.rights` (use SPDX vocabulary).
 *   **Access and Embargoes**: `access.record`, `access.files` and `access.embargo`.
 
-### 4.2. Custom Fields
+### 4.2. Custom Fields (Implemented)
 
-For specific metadata from the Cuban context that does not have a direct mapping, `custom_fields` will be used. They are defined in the instance configuration:
+Cuban-specific metadata is implemented as `cti:` custom fields in
+`site/rp3/custom_fields.py` (registered in `invenio.cfg` via `RDM_NAMESPACES`,
+`RDM_CUSTOM_FIELDS`, `RDM_CUSTOM_FIELDS_UI`). Current fields:
 
-```python
-# In your configuration file (e.g., invenio.cfg)
-RDM_NAMESPACES = {
-    "cti": "https://somedomain.org/schemas/cti/",
-}
+*   `cti:project` — nested: `type`, `category`, `acronym`, `priority`, `sector`, `status`, `start_date`, `end_date`, `oa_mandate`, `oa_policy_uri`, `url`.
+*   `cti:funding` — nested: `modality`, `program_type`, `part_of`, `amount` (float), `currency` (CUP/MLC/USD/EUR), `description`.
+*   `cti:org` — nested: `type_form`, `type_sector`, `type_category`, `acronym`, `reeup`, `renecti`, `isni`, `scopus`, `web_page`, `email`, `parent`.
+*   `cti:person` — nested: `gender`, `national_id`, `email`.
+*   `cti:premio` — nested: `nombre`, `anio`, `expediente`.
+*   `cti:audience` — simple text field.
 
-RDM_CUSTOM_FIELDS = {
-    "cti:project": {
-        "type": "object",
-        "properties": {
-            "type": {"type": "string", "title": "Project Type", "enum": ["Basic research", "Applied research", ...]},
-            "category": {"type": "string", "title": "Project Category", "enum": ["National", "Sectoral", ...]},
-            "start_date": {"type": "string", "format": "date", "title": "Start Date"},
-            "end_date": {"type": "string", "format": "date", "title": "End Date"},
-        }
-    },
-    "cti:citation": {
-        "type": "object",
-        "properties": {
-            "title": {"type": "string"},
-            "volume": {"type": "string"},
-            "issue": {"type": "string"},
-            "pages": {"type": "string"},
-            "edition": {"type": "string"},
-            "conference_place": {"type": "string"},
-            "conference_date": {"type": "string"},
-        }
-    },
-    "cti:premio": {
-        "type": "object",
-        "properties": {
-            "nombre": {"type": "string"},
-            "anio": {"type": "string"},
-            "expediente": {"type": "string"},
-        }
-    },
-    "cti:ejecutora_principal": {"type": "string"},
-    "cti:fuente_financiamiento": {"type": "string", "enum": ["FONCI", "State Budget", ...]},
-}
-```
+Deliberate design decisions (do not re-add these as custom fields):
+
+*   **No `cti:citation`**: bibliographic citation data uses the native contribs
+    already enabled — `journal:journal` (title/volume/issue/pages/ISSN),
+    `imprint:imprint` (ISBN/edition/place) and `meeting:meeting`
+    (conference title/acronym/dates/place/url).
+*   **No `cti:fuente_financiamiento`**: funding source is native
+    `metadata.funding.funder`, backed by the `funders` vocabulary
+    (FONCI, state-budget, ramal, territorial-program, international-cooperation).
+*   **No `cti:ejecutora_principal`**: the principal executing entity is
+    expressed with the custom contributor role `executing_entity`
+    (`metadata.contributors[].role.id = executing_entity`).
+*   Enum values are stored as machine codes (e.g. `applied_research`) and
+    rendered with Spanish labels by `assets/templates/custom_fields/CtiNested.js`
+    (deposit) and `templates/semantic-ui/cti_*.html` (landing).
+
+### 4.2.1. Known Gotchas (verified in this instance)
+
+1.  **API payload shape**: in v13 custom fields live at the **root** of the
+    record/draft JSON (`{"custom_fields": {...}, "metadata": {...}}`), *not*
+    under `metadata.custom_fields`. Payloads that put them under `metadata`
+    are silently dropped (the metadata schema uses `unknown=EXCLUDE`).
+2.  **Vocabulary type names must match the relation resolvers**: records
+    resolve roles against `contributorsroles` (pid-type `cor`) /
+    `creatorsroles` (`crr`), and resource types against `resourcetypes`
+    (`rsrct`). A `vocabularies.yaml` entry named `roles`/`resource_types`
+    loads into orphan vocabularies that nothing queries.
+3.  **Vocabulary file schemas**: funders require `name` (string, not `title`)
+    and reject `description`; only schemes ror/doi/isni/gnd/grid are allowed
+    in `identifiers`. Contributor roles use i18n `title` (+ optional `props`).
+4.  **Editing mapping types** (e.g. keyword → double) requires deleting and
+    recreating the records/drafts indices (`custom-fields init` can only
+    add properties). With zero records, drop `rp3-rdmrecords-*` and recreate
+    scoped via `current_search.create(index_list=...)`.
+5.  **The app process must be restarted manually after editing
+    `invenio.cfg` or `custom_fields.py`.** Even though this instance's
+    `invenio run` is launched with `--extra-files invenio.cfg`, the dev
+    reloader did NOT respawn the long-running server on cfg/`.py` edits
+    (verified: process start time unchanged after `touch`). Service-level
+    validation therefore uses whatever config that process last loaded;
+    run CLI checks in a fresh `create_app()` or restart `invenio-cli run
+    all` before browser-testing deposit-form changes.
 
 ### 4.3. Vocabulary Customization
 
-Controlled vocabularies are essential for metadata quality. They must be customized to include:
-*   **`resource_type`**: Add types such as "original article", "patent", etc. (See Annex 2 of the requirements document).
-*   **`subjects`**: Import the OECD FORD classification.
-*   **`relation_type`**: Ensure all relationship types from the document are present.
+Controlled vocabularies are essential for metadata quality:
+*   **`resource_type`** (`resourcetypes`/`rsrct`): extended beyond the standard set (e.g. "Entregable de proyecto", "Hito de proyecto", "Texto de proyecto"); titles localized in Spanish.
+*   **`subjects`**: OECD FORD classification imported (48 entries).
+*   **`relation_type`** (`relationtypes`/`rlt`): 34 DataCite relation types, including `isderivedfrom` for the "Source" requirement.
+*   **`contributorsroles`/`creatorsroles`** (`cor`/`crr`): official roles plus 7 CTI roles (`principal_investigator`, `co_investigator`, `project_manager`, `executing_entity`, `project_team_member`, `thesis_supervisor`, `thesis_co_supervisor`).
+*   **`funders`** (`fun`): 5 Cuban funding sources (see 4.2).
+*   **Community programs**: `app_data/communities.yaml` seeds PNCTI/PSCTI/PTCTI/Premios via `invenio rdm-records fixtures`.
 
 ## 5. Workflow and Rules for the Agent
 

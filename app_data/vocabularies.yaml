@@ -6,26 +6,31 @@ subjects:
       uri: "http://www.oecd.org/science/inno/38235147.pdf"
       data-file: vocabularies/subjects_oecd_fos.yaml
 
-resource_types:
-  pid-type: rsrctp
+# NOTE: type key must match the vocabulary the record relations resolve
+# against ("resourcetypes", not "resource_types") — see
+# invenio_rdm_records/records/api.py resource_type pid_field.
+resourcetypes:
+  pid-type: rsrct
   data-file: vocabularies/resource_types.yaml
 
-roles:
-  pid-type: role
+# Contributors/creators roles: the record relations resolve against
+# "contributorsroles" (cor) and "creatorsroles" (crr), NOT a "roles" type.
+contributorsroles:
+  pid-type: cor
+  data-file: vocabularies/roles.yaml
+
+creatorsroles:
+  pid-type: crr
   data-file: vocabularies/roles.yaml
 
 funders:
-  pid-type: fndr
+  pid-type: fun
   data-file: vocabularies/funders.yaml
-
-names:
-  pid-type: names
-  data-file: vocabularies/names.yaml
-
-licenses:
-  pid-type: lic
-  data-file: vocabularies/cc_licences.csv
 
 languages:
   pid-type: lng
   data-file: vocabularies/languages.yaml
+
+licenses:
+  pid-type: lic
+  data-file: vocabularies/cc_licences.csv

@@ -1,0 +1,13 @@
+{% set cti_premio_order = ["nombre", "anio", "expediente"] %}
+{% set cti_premio_labels = {
+  "nombre": _("Nombre"),
+  "anio": _("Año"),
+  "expediente": _("Número de expediente")
+} %}
+{% for key in cti_premio_order %}
+  {% set value = field_value.get(key) %}
+  {% if value is not none and value != "" %}
+    <dt class="ui tiny header">{{ cti_premio_labels[key] }}</dt>
+    <dd>{{ value }}</dd>
+  {% endif %}
+{% endfor %}
